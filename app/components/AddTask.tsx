@@ -1,15 +1,11 @@
 "use client";
+
 import { useState } from "react";
 import { AiOutlinePlus } from "react-icons/ai";
 import Modal from "./Modal";
-import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
-import { addTodo } from "@/api";
-
-// react-hook-form
 import { useForm } from "react-hook-form";
 
-// shadcn-ui components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,27 +15,35 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
+import { useTodos } from "@/useTodos"; // ← 新增（React Query hook）
+
 interface FormValues {
   text: string;
   description?: string;
 }
 
 const AddTask = () => {
-  const router = useRouter();
   const { register, handleSubmit, reset } = useForm<FormValues>();
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Handle form submission
-  const onSubmit = async (data: FormValues) => {
-    await addTodo({
-      id: uuidv4(),
-      text: data.text,
-      description: data.description ?? "",
-    });
+  // React Query Add Mutation
+  const { addTodoMutation } = useTodos();  // ← 新增
 
-    reset(); // Clear form
-    setModalOpen(false); // Close modal
-    router.refresh(); // Refresh UI
+  // Handle form submission
+  const onSubmit = (data: FormValues) => {
+    addTodoMutation.mutate(
+      {
+        id: uuidv4(),
+        text: data.text,
+        description: data.description ?? "",
+      },
+      {
+        onSuccess: () => {
+          reset();
+          setModalOpen(false);
+        },
+      }
+    );
   };
 
   return (

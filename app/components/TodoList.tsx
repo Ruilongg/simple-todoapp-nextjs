@@ -1,4 +1,6 @@
-import { ITask } from "@/types/tasks";
+"use client";
+
+import { useTodos } from "@/useTodos";
 import Task from "./Task";
 
 import {
@@ -10,11 +12,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface TodoListProps {
-  tasks: ITask[];
-}
+const TodoList = () => {
+  const { todosQuery } = useTodos();
 
-const TodoList: React.FC<TodoListProps> = ({ tasks }) => {
+  if (todosQuery.isLoading) return <p>Loading...</p>;
+  if (todosQuery.isError) return <p>Error loading tasks</p>;
+
   return (
     <div className="w-full overflow-x-auto">
       <Table>
@@ -26,7 +29,7 @@ const TodoList: React.FC<TodoListProps> = ({ tasks }) => {
         </TableHeader>
 
         <TableBody>
-          {tasks.map((task) => (
+          {todosQuery.data.map((task) => (
             <Task key={task.id} task={task} />
           ))}
         </TableBody>
